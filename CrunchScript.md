@@ -1,5 +1,11 @@
 ﻿# CrunchScript
 
+## Overview
+CrunchScript is a DSL used to generate package files. It was inspired by Cmake.
+To use CrunchScript, you will need to write a script file (by default named `crunch.txt`) and run Cruncher in the same directory as the script.
+
+You will need to define a package using `add_package`, and then add files to it using `add_file` or `add_folder`.
+
 ## Functions
 | Name | Description | Parameters | Version |
 | ---- | ----------- | ---------- | ------- |
