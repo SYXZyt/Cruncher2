@@ -4,7 +4,8 @@ Cruncher will read a script file, written in a custom language, and produce pack
 
 ## Usage
 Cruncher is a command line tool. It will search the current working directory for a file named `crunch.txt` and begin to execute it.
-Alternatively, you can specify a different script file by passing it as the first argument to the program.
+Alternatively, you can specify a different directory where it will search for `crunch.txt`.
+Note that `crunch.txt` should be case-sensitive. Windows will allow `Crunch.txt` whereas Linux will not, so check your case.
 
 ## CrunchScript
 CrunchScript is the language which you will use to create packages.
