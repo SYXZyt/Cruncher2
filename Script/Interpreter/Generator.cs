@@ -397,6 +397,8 @@ namespace Cruncher.Script.Interpreter
                 if (node is AddFile addFile)
                 {
                     Package package = GetPackage(addFile.ParamList.Parameters[0]);
+                    if (package is null)
+                        continue;
 
                     TokenType fileType = addFile.ParamList.Parameters[1].type;
                     if (!fileType.IsFileType())
@@ -430,6 +432,8 @@ namespace Cruncher.Script.Interpreter
                 else if (node is AddFolder addFolder)
                 {
                     Package package = GetPackage(addFolder.ParamList.Parameters[0]);
+                    if (package is null)
+                        continue;
 
                     if (addFolder.ParamList.Parameters.Length < 2)
                     {
@@ -466,6 +470,9 @@ namespace Cruncher.Script.Interpreter
                     }
 
                     Package package = GetPackage(outputExt.Params.Parameters[0]);
+                    if (package is null)
+                        continue;
+
                     Token ext = outputExt.Params.Parameters[1];
                     if (ext.type is not TokenType.IDENTIFIER or TokenType.STRING)
                     {
