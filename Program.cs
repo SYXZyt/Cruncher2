@@ -31,12 +31,14 @@ namespace Cruncher
             //Validate that the crunch.txt file exists
             //If it doesn't, then there nothing we can do to continue
             //So report the error to the user
-            string crunchFilePath = Path.Combine(directory, "crunch.txt");
+            string crunchFilePath = Path.GetFullPath(Path.Combine(directory, "crunch.txt"));
             if (!File.Exists(crunchFilePath))
             {
                 IO.LogError($"The file {crunchFilePath} does not exist.");
                 return;
             }
+
+            Directory.SetCurrentDirectory(directory);
 
             IO.StartUpMessage();
 
