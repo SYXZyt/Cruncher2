@@ -94,6 +94,15 @@ namespace Cruncher.Script.Interpreter
             return false;
         }
 
+        private static string GetExtension(string path)
+        {
+            string fileEx = Path.GetExtension(path);
+            if (fileEx.Length == 0)
+                return string.Empty;
+
+            return fileEx[1..^0];
+        }
+
         private void AddFile(Package pkg, string file, TokenType fileType)
         {
             //If the file is in the ignore list, skip it
@@ -104,7 +113,7 @@ namespace Cruncher.Script.Interpreter
                 return;
             }
 
-            string fileExt = Path.GetExtension(file)[1..^0];
+            string fileExt = GetExtension(file);
             if (mExtensionsToIgnore.Contains(fileExt))
             {
                 IO.LogWarning($"File: [yellow]{file}[/] is ignored due to its extension being rejected");
@@ -151,8 +160,7 @@ namespace Cruncher.Script.Interpreter
                 }
 
                 string fileName = Path.GetFileName(file);
-                string fileExt = Path.GetExtension(fileName)[1..^0];
-
+                string fileExt = GetExtension(fileName);
 
                 if (mAlias.TryGetValue(fileExt, out Token fileType))
                 {
@@ -173,7 +181,7 @@ namespace Cruncher.Script.Interpreter
             if (mFilesToIgnore.Contains(fileName))
                 return true;
 
-            string fileExt = Path.GetExtension(file)[1..^0];
+            string fileExt = GetExtension(file);
             if (mExtensionsToIgnore.Contains(fileExt))
                 return true;
 
