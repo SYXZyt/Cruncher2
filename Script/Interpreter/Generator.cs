@@ -308,7 +308,7 @@ namespace Cruncher.Script.Interpreter
 
         private void FillInRejections()
         {
-            if (Version.Current < new Version(2, 1, 0))
+            if (!Version.IsSupported(mVersion, new(2, 1, 0)))
                 return;
 
             foreach (Node node in mNodes)
@@ -463,7 +463,7 @@ namespace Cruncher.Script.Interpreter
                 else if (node is OutputExt outputExt)
                 {
                     Version required = new(2, 1, 0);
-                    if (mVersion < required)
+                    if (!Version.IsSupported(mVersion, required))
                     {
                         mErrorOccurred = true;
                         IO.LogError($"output_extension requires version: [yellow]{required.major}.{required.minor}.{required.patch}[/]");
@@ -512,7 +512,7 @@ namespace Cruncher.Script.Interpreter
                 else if (node is OutputDir outputDir)
                 {
                     Version required = new(2, 1, 0);
-                    if (mVersion < required)
+                    if (!Version.IsSupported(mVersion, required))
                     {
                         mErrorOccurred = true;
                         IO.LogError($"output_dir requires version: [yellow]{required.major}.{required.minor}.{required.patch}[/]");
@@ -536,6 +536,55 @@ namespace Cruncher.Script.Interpreter
 
                     mOutputDir = param.lexeme;
                     IO.LogSuccess($"Set output directory: [yellow]'{mOutputDir}'[/]");
+                }
+                else if (node is SetPriority setPriority)
+                {
+                    Version required = new(3, 1);
+                    if (!Version.IsSupported(mVersion, required))
+                    {
+                        mErrorOccurred = true;
+                        IO.LogError($"set_priority requires version: [yellow]{required.major}.{required.minor}.{required.patch}[/]");
+                        continue;
+                    }
+
+                    if (setPriority.ParamList.Parameters.Length != 2)
+                    {
+                        mErrorOccurred = true;
+                        IO.LogError("'set_priority' must have 2 params");
+                        continue;
+                    }
+
+                    ref Token packageName = ref setPriority.ParamList.Parameters[0];
+                    if (packageName.type is not TokenType.IDENTIFIER)
+                    {
+                        mErrorOccurred = true;
+                        IO.TokenError("Expected package name as identifier", packageName);
+                        continue;
+                    }
+
+                    ref Token priority = ref setPriority.ParamList.Parameters[1];
+                    if (priority.type is not TokenType.NUMBER)
+                    {
+                        mErrorOccurred = true;
+                        IO.TokenError("Expected numeric package priority", priority);
+                        continue;
+                    }
+
+                    Package package = GetPackage(packageName);
+
+                    if (package is null)
+                        continue;
+
+                    if (ushort.TryParse(priority.lexeme, out ushort p))
+                    {
+                        package.Priority = p;
+                        IO.Log($"Setting package '{packageName.lexeme}' to priority {p}");
+                    }
+                    else
+                    {
+                        mErrorOccurred = true;
+                        IO.TokenError("Package priority must be between 0 and 65535", priority);
+                    }
                 }
                 else if (node is RequireVersion or Alias or PackageDef or Reject or RejectFolder or RejectExtension) { }
                 else

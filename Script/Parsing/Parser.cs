@@ -98,6 +98,18 @@ namespace Cruncher.Script.Parsing
             return new PackageDef(function, paramList);
         }
 
+        private SetPriority ParseSetPriority()
+        {
+            Token function = Current;
+            ++mCurrent;
+
+            ParamList paramList = ParseParamList();
+            if (paramList is null)
+                return null;
+
+            return new(function, paramList);
+        }
+
         private AddFile ParseAddFile()
         {
             Token function = Current;
@@ -213,7 +225,7 @@ namespace Cruncher.Script.Parsing
 
             else if (Current.type == TokenType.REJECT)
             {
-                if (Version.Current < new Version(2, 2, 1))
+                if (!Version.IsSupported(Version.Current, new Version(2, 2, 1)))
                 {
                     IO.TokenError("The 'reject' function is not supported in this version of the script.", Current);
                     mErrorOccurred = true;
@@ -225,7 +237,7 @@ namespace Cruncher.Script.Parsing
             }
             else if (Current.type == TokenType.REJECT_FOLDER)
             {
-                if (Version.Current < new Version(2, 2, 1))
+                if (!Version.IsSupported(Version.Current, new Version(2, 2, 1)))
                 {
                     IO.TokenError("The 'reject_folder' function is not supported in this version of the script.", Current);
                     mErrorOccurred = true;
@@ -237,7 +249,7 @@ namespace Cruncher.Script.Parsing
             }
             else if (Current.type == TokenType.REJECT_EXTENSION)
             {
-                if (Version.Current < new Version(2, 2, 2))
+                if (!Version.IsSupported(Version.Current, new Version(2, 2, 2)))
                 {
                     IO.TokenError("The 'reject_extension' function is not supported in this version of the script.", Current);
                     mErrorOccurred = true;
@@ -258,7 +270,20 @@ namespace Cruncher.Script.Parsing
                 return new RejectExtension(function, paramList);
             }
 
-            string msg;
+            else if (Current.type == TokenType.SET_PRIORITY)
+            {
+                if (!Version.IsSupported(Version.Current, new Version(3, 1)))
+                {
+                    IO.TokenError("The 'set_priority' function is not supported in this version of the script", Current);
+                    mErrorOccurred = true;
+                    ++mCurrent;
+                    return null;
+                }
+
+                return ParseSetPriority();
+            }
+
+                string msg;
             if (Current.type == TokenType.IDENTIFIER)
                 msg = $"Unknown function [yellow]'{Current.lexeme}'[/]";
             else

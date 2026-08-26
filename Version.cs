@@ -1,13 +1,13 @@
 ﻿namespace Cruncher
 {
-    public struct Version(byte major, byte minor, byte patch)
+    public struct Version(byte major, byte minor, byte patch = 0)
     {
         public byte major = major;
         public byte minor = minor;
         public byte patch = patch;
 
         public static Version Current =>
-            new(3, 0, 0);
+            new(3, 1, 0);
 
         public readonly uint PackedVersion =>
             (uint)((major << 16) | (minor << 8) | patch);
@@ -68,5 +68,26 @@
 
         public readonly override string ToString() =>
             $"{major}.{minor}.{patch}";
+
+        public static bool IsSupported(in Version currentVersion, in Version toCheck)
+        {
+            if (toCheck.major > currentVersion.major) // If to check is newer
+                return false;
+            else if (toCheck.major < currentVersion.major) // If it is older
+                return true;
+
+
+            if (toCheck.minor > currentVersion.minor)
+                return false;
+            else if (toCheck.minor < currentVersion.minor)
+                return true;
+
+            // In versions below 3.0, we need to account for the patch
+            if (currentVersion < new Version(3, 0))
+                return toCheck.patch <= currentVersion.patch;
+
+            // If we are in post 3.0 then we don't care about patch
+            return true;
+        }
     }
 }

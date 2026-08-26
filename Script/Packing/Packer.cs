@@ -15,9 +15,21 @@ namespace Cruncher.Script.Packing
         {
             public uint Magic; //0x434E5243 We actually need to reverse this since, otherwise in will be CNRC in a hex editor. We want to store it in big endian
             public uint Version; //This will be the requested version of cruncher, NOT the current version supported by this build
+            public ushort Priority; // 3.1+ only. Has no direct use, rather the loader/engine can choose what to do with this
             public ulong FileCount; //The number of files in the package
             public ulong FileTableOffset; //The offset to the start of the file table
             public ulong DataOffset; //The offset to the start of the data section
+
+            public static ulong GetSize()
+            {
+                ulong count = (ulong)Marshal.SizeOf<uint>() * 2;
+                count += (ulong)Marshal.SizeOf<ulong>() * 3;
+
+                if (mVersion >= new Version(3, 1))
+                    count += (ulong)Marshal.SizeOf<ushort>();
+
+                return count;
+            }
         }
 
         struct FileEntry
@@ -108,9 +120,10 @@ namespace Cruncher.Script.Packing
             {
                 Magic = 0x434E5243,
                 Version = Version.Current.PackedVersion,
+                Priority = package.Priority,
                 FileCount = (ulong)package.Files.Length,
-                FileTableOffset = (ulong)Marshal.SizeOf<Header>(),
-                DataOffset = 0
+                FileTableOffset = Header.GetSize(),
+                DataOffset = 0,
             };
 
             FileTable fileTable = new()
@@ -133,9 +146,9 @@ namespace Cruncher.Script.Packing
                 fileTable.entries[i] = entry;
             }
 
-            ulong totalSizeOfHeaderAndFileTable = (ulong)Marshal.SizeOf<Header>() + fileTable.GetSize();
+            ulong totalSizeOfHeaderAndFileTable = Header.GetSize() + fileTable.GetSize();
 
-            header.FileTableOffset = (ulong)Marshal.SizeOf<Header>();
+            header.FileTableOffset = Header.GetSize();
             header.DataOffset = totalSizeOfHeaderAndFileTable;
 
             //We now know where the data section begins. With this, we can start loading in files
@@ -192,6 +205,10 @@ namespace Cruncher.Script.Packing
             using BinaryWriter writer = new(stream);
             writer.Write(header.Magic);
             writer.Write(header.Version);
+
+            if (package.Version >= new Version(3, 1))
+                writer.Write(header.Priority);
+
             writer.Write(header.FileCount);
             writer.Write(header.FileTableOffset);
             writer.Write(header.DataOffset);

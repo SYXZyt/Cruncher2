@@ -41,6 +41,10 @@
         #region 2.2.2
         REJECT_EXTENSION,
         #endregion
+
+        #region 3.1
+        SET_PRIORITY,
+        #endregion
     }
 
     public static class TokenTypeExtensions

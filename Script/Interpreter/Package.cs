@@ -3,13 +3,20 @@ using Cruncher.Util;
 
 namespace Cruncher.Script.Interpreter
 {
-    public sealed class Package(string name, Version version)
+    public sealed class Package(string name, Version version, ushort priority = 0)
     {
         private readonly string mName = name;
         private string mExt = null;
         private readonly Version mVersion = version;
+        private ushort mPriority = priority;
 
         private readonly List<Tuple<string, TokenType>> mFiles = [];
+
+        public ushort Priority
+        {
+            get => mPriority;
+            set => mPriority = value;
+        }
 
         public string Extension
         {

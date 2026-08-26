@@ -180,6 +180,7 @@ namespace Cruncher.Script.Lexer
             keywords["reject"] = TokenType.REJECT;
             keywords["reject_folder"] = TokenType.REJECT_FOLDER;
             keywords["reject_extension"] = TokenType.REJECT_EXTENSION;
+            keywords["set_priority"] = TokenType.SET_PRIORITY;
 
             //File types
             keywords["FileType_TEXT"] = TokenType.FT_TEXT;
