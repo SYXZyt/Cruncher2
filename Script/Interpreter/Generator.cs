@@ -555,12 +555,6 @@ namespace Cruncher.Script.Interpreter
                     }
 
                     ref Token packageName = ref setPriority.ParamList.Parameters[0];
-                    if (packageName.type is not TokenType.IDENTIFIER)
-                    {
-                        mErrorOccurred = true;
-                        IO.TokenError("Expected package name as identifier", packageName);
-                        continue;
-                    }
 
                     ref Token priority = ref setPriority.ParamList.Parameters[1];
                     if (priority.type is not TokenType.NUMBER)
